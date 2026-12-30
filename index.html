@@ -1,987 +1,509 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>内容对标工作台</title>
 <style>
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
-    background: #f3f5f8;
-    color: #1f2937;
-  }
-
-  /* 顶部栏 */
-  .topbar {
-    background: linear-gradient(135deg, #13a155 0%, #0d7f42 100%);
-    color: #fff;
-    padding: 18px 24px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    box-shadow: 0 2px 10px rgba(0,0,0,.06);
-  }
-  .topbar h1 { font-size: 20px; margin: 0; }
-  .topbar p { font-size: 13px; opacity: .85; margin: 4px 0 0; }
-  .topbar-actions { display: flex; gap: 8px; }
-
-  /* 主容器 */
-  .wrap { max-width: 1400px; margin: 0 auto; padding: 20px; }
-
-  /* 卡片通用 */
-  .card {
-    background: #fff;
-    border-radius: 14px;
-    padding: 18px;
-    margin-bottom: 18px;
-    box-shadow: 0 2px 10px rgba(0,0,0,.04);
-  }
-
-  /* 数据概览 */
-  .overview {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 14px;
-    margin-bottom: 18px;
-  }
-  .stat-card {
-    background: #fff;
-    border-radius: 14px;
-    padding: 16px;
-    box-shadow: 0 2px 10px rgba(0,0,0,.04);
-    border-left: 4px solid #13a155;
-  }
-  .stat-card .label { font-size: 13px; color: #6b7280; }
-  .stat-card .value { font-size: 24px; font-weight: 700; margin-top: 6px; color: #111827; }
-  .stat-card .sub { font-size: 12px; color: #9ca3af; margin-top: 4px; }
-
-  /* 筛选区 */
-  .filter-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-    margin-bottom: 16px;
-  }
-  .search-box {
-    flex: 1;
-    min-width: 240px;
-    position: relative;
-  }
-  .search-box input {
-    width: 100%;
-    padding: 10px 14px;
-    border: 1px solid #e5e7eb;
-    border-radius: 10px;
-    font-size: 14px;
-    background: #f9fafb;
-  }
-  select {
-    padding: 10px 12px;
-    border: 1px solid #e5e7eb;
-    border-radius: 10px;
-    background: #fff;
-    font-size: 14px;
-  }
-
-  /* 按钮 */
-  button {
-    padding: 10px 14px;
-    border: none;
-    border-radius: 10px;
-    background: #13a155;
-    color: #fff;
-    cursor: pointer;
-    font-size: 14px;
-    transition: .2s;
-  }
-  button:hover { background: #0f8a47; }
-  button.secondary { background: #6b7280; }
-  button.secondary:hover { background: #4b5563; }
-  button.success { background: #2563eb; }
-  button.success:hover { background: #1d4ed8; }
-  button.danger { background: #dc2626; }
-  button.danger:hover { background: #b91c1c; }
-  button.small { padding: 6px 10px; font-size: 12px; }
-
-  /* Tabs */
-  .tabs {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 16px;
-    border-bottom: 1px solid #e5e7eb;
-  }
-  .tab {
-    padding: 10px 16px;
-    border: none;
-    background: transparent;
-    color: #6b7280;
-    cursor: pointer;
-    font-size: 14px;
-    border-bottom: 2px solid transparent;
-    margin-bottom: -1px;
-  }
-  .tab.active {
-    color: #13a155;
-    border-bottom-color: #13a155;
-    font-weight: 600;
-  }
-
-  /* 平台标签 */
-  .platform-badge {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 6px;
-    font-size: 12px;
-    color: #fff;
-    margin-right: 6px;
-  }
-  .公众号 { background: #07c160; }
-  .抖音 { background: #111; }
-  .小红书 { background: #ff2442; }
-  .今日头条 { background: #d62828; }
-
-  .tag {
-    display: inline-block;
-    background: #e6f4ec;
-    color: #0f8a47;
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-size: 12px;
-    margin: 2px 4px 2px 0;
-  }
-
-  /* 卡片列表 */
-  .list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-    gap: 16px;
-  }
-  .item-card {
-    background: #fff;
-    border: 1px solid #eef2f5;
-    border-radius: 14px;
-    padding: 16px;
-    box-shadow: 0 1px 4px rgba(0,0,0,.03);
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    transition: .2s;
-  }
-  .item-card:hover {
-    box-shadow: 0 8px 20px rgba(0,0,0,.08);
-    transform: translateY(-2px);
-  }
-  .item-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 10px;
-  }
-  .item-title {
-    font-size: 15px;
-    font-weight: 600;
-    line-height: 1.4;
-    color: #111827;
-  }
-  .item-meta {
-    font-size: 12px;
-    color: #6b7280;
-    margin-top: 4px;
-  }
-  .item-summary {
-    font-size: 13px;
-    color: #4b5563;
-    line-height: 1.5;
-    background: #f9fafb;
-    padding: 10px;
-    border-radius: 10px;
-  }
-  .item-stats {
-    display: flex;
-    gap: 14px;
-    font-size: 13px;
-    color: #374151;
-  }
-  .item-stats b { color: #111827; }
-  .item-actions {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-  .link-btn {
-    padding: 6px 10px;
-    border-radius: 8px;
-    background: #eef2ff;
-    color: #2563eb;
-    text-decoration: none;
-    font-size: 12px;
-  }
-  .link-btn:hover { background: #e0e7ff; }
-
-  /* 模态框 */
-  .modal {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,.45);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 99;
-  }
-  .modal.show { display: flex; }
-  .modal-box {
-    background: #fff;
-    padding: 20px;
-    border-radius: 14px;
-    width: min(94%, 720px);
-    max-height: 88vh;
-    overflow: auto;
-  }
-  .modal-box h3 { margin-top: 0; }
-  .form-row { margin-bottom: 12px; }
-  .form-row label { display: block; margin-bottom: 5px; font-size: 14px; }
-  .form-row input, .form-row textarea, .form-row select {
-    width: 100%;
-    padding: 9px 12px;
-    border: 1px solid #d1d5db;
-    border-radius: 10px;
-    font-size: 14px;
-  }
-  textarea { min-height: 70px; resize: vertical; }
-
-  .muted { color: #6b7280; font-size: 13px; }
-  .hidden { display: none; }
-  .tip {
-    background: #fffbeb;
-    border-left: 4px solid #f59e0b;
-    padding: 10px 12px;
-    border-radius: 8px;
-    font-size: 13px;
-    margin-bottom: 14px;
-  }
-
-  /* 空状态 */
-  .empty {
-    grid-column: 1 / -1;
-    text-align: center;
-    padding: 40px;
-    color: #9ca3af;
-    background: #fff;
-    border-radius: 14px;
-    border: 1px dashed #e5e7eb;
-  }
-
-  @media (max-width: 768px) {
-    .wrap { padding: 12px; }
-    .overview { grid-template-columns: repeat(2, 1fr); }
-    .list { grid-template-columns: 1fr; }
-    .topbar { flex-direction: column; align-items: flex-start; gap: 10px; }
-  }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: "Microsoft YaHei", sans-serif;
+  background: #f5f7fb;
+  color: #1f2937;
+  padding: 16px;
+}
+.header {
+  background: #fff;
+  padding: 18px 22px;
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.06);
+  margin-bottom: 16px;
+}
+.header h1 { font-size: 24px; margin-bottom: 6px; }
+.header p { color: #6b7280; font-size: 14px; }
+.toolbar {
+  background: #fff;
+  padding: 14px;
+  border-radius: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.toolbar input, .toolbar select {
+  padding: 9px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 9px;
+  font-size: 14px;
+}
+.toolbar input[type="text"] { flex: 1; min-width: 200px; }
+button {
+  padding: 9px 14px;
+  border: none;
+  border-radius: 9px;
+  background: #2563eb;
+  color: #fff;
+  cursor: pointer;
+  font-size: 14px;
+}
+button.secondary { background: #e5e7eb; color: #111827; }
+button.danger { background: #dc2626; }
+button.success { background: #16a34a; }
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.tab {
+  padding: 10px 18px;
+  background: #fff;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  color: #4b5563;
+}
+.tab.active { background: #2563eb; color: #fff; }
+.card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.card h3 { margin-bottom: 8px; }
+.meta { color: #6b7280; font-size: 14px; margin: 4px 0; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  border: 1px solid;
+  background: #fff;
+}
+.tag-blue { color: #2563eb; border-color: #2563eb; }
+.tag-green { color: #16a34a; border-color: #16a34a; }
+.tag-orange { color: #ea580c; border-color: #ea580c; }
+.tag-red { color: #dc2626; border-color: #dc2626; }
+.thumb {
+  width: 120px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-top: 8px;
+  cursor: pointer;
+  border: 1px solid #e5e7eb;
+}
+.no-img {
+  display: inline-block;
+  margin-top: 8px;
+  color: #9ca3af;
+  font-size: 13px;
+}
+.card-actions { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.45);
+  z-index: 99;
+  padding: 20px;
+}
+.modal-content {
+  background: #fff;
+  border-radius: 14px;
+  padding: 20px;
+  max-width: 620px;
+  margin: auto;
+  max-height: 90vh;
+  overflow: auto;
+}
+.modal-content h2 { margin-bottom: 14px; font-size: 20px; }
+.form-row { margin-bottom: 12px; }
+.form-row label { display: block; margin-bottom: 5px; font-size: 14px; }
+.form-row input, .form-row textarea, .form-row select {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+}
+.form-row textarea { min-height: 70px; resize: vertical; }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+#lightbox {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.85);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+}
+#lightbox img { max-width: 92vw; max-height: 92vh; border-radius: 10px; }
+.empty {
+  text-align: center;
+  color: #9ca3af;
+  padding: 40px;
+}
+@media (max-width: 768px) {
+  .toolbar { flex-direction: column; align-items: stretch; }
+  .tabs { flex-wrap: wrap; }
+}
 </style>
 </head>
 <body>
 
-<div class="topbar">
-  <div>
-    <h1>内容对标工作台</h1>
-    <p>公众号 / 抖音 / 小红书 / 今日头条｜博主库 + 作品库｜飞书记录 + GitHub Pages 展示</p>
-  </div>
-  <div class="topbar-actions">
-    <button class="secondary" id="openBloggerForm">飞书：录入博主</button>
-    <button class="secondary" id="openWorkForm">飞书：录入作品</button>
+<div class="header">
+  <h1>内容对标工作台</h1>
+  <p>飞书多维表格为正式数据源；本页支持本地浏览、筛选与编辑。本地修改不会自动同步回飞书。</p>
+</div>
+
+<div class="toolbar">
+  <input type="text" id="searchInput" placeholder="搜索标题、昵称、标签、内容...">
+  <select id="platformFilter">
+    <option value="">全部平台</option>
+    <option>公众号</option>
+    <option>抖音</option>
+    <option>小红书</option>
+    <option>今日头条</option>
+    <option>其他</option>
+  </select>
+  <button id="addBtn">新增</button>
+  <button class="secondary" id="loadJsonBtn">读取 data.json</button>
+  <button class="secondary" id="importBtn">导入 JSON</button>
+  <button class="secondary" id="exportBtn">导出 JSON</button>
+  <button class="danger" id="clearBtn">清空本地</button>
+  <input type="file" id="fileInput" accept=".json" style="display:none">
+</div>
+
+<div class="tabs">
+  <div class="tab active" data-tab="bloggers">博主库</div>
+  <div class="tab" data-tab="works">作品库</div>
+  <div class="tab" data-tab="shots">截图库</div>
+</div>
+
+<div id="content"></div>
+
+<div class="modal" id="editModal">
+  <div class="modal-content">
+    <h2 id="modalTitle">编辑</h2>
+    <div id="formBody"></div>
+    <div class="modal-actions">
+      <button class="secondary" id="cancelBtn">取消</button>
+      <button class="success" id="saveBtn">保存</button>
+    </div>
   </div>
 </div>
 
-<div class="wrap">
-
-  <!-- 数据概览 -->
-  <div class="overview">
-    <div class="stat-card">
-      <div class="label">博主总数</div>
-      <div class="value" id="bloggerCount">0</div>
-      <div class="sub">重点关注对象</div>
-    </div>
-    <div class="stat-card">
-      <div class="label">作品总数</div>
-      <div class="value" id="workCount">0</div>
-      <div class="sub">已收录文章/视频</div>
-    </div>
-    <div class="stat-card">
-      <div class="label">收藏博主</div>
-      <div class="value" id="favBloggerCount">0</div>
-      <div class="sub">高价值跟踪</div>
-    </div>
-    <div class="stat-card">
-      <div class="label">收藏作品</div>
-      <div class="value" id="favWorkCount">0</div>
-      <div class="sub">重点拆解</div>
-    </div>
-    <div class="stat-card">
-      <div class="label">已读作品</div>
-      <div class="value" id="readWorkCount">0</div>
-      <div class="sub">已完成阅读</div>
-    </div>
-    <div class="stat-card">
-      <div class="label">最后同步</div>
-      <div class="value" id="lastSync" style="font-size:16px;">本地</div>
-      <div class="sub">data.json 更新时间</div>
-    </div>
-  </div>
-
-  <!-- 操作区 -->
-  <div class="card">
-    <div class="tip">
-      使用方法：复制博主主页或作品链接 → 点击“粘贴链接录入” → 自动识别平台 → 生成主题和标签 → 人工确认 → 保存到飞书。
-    </div>
-
-    <div class="filter-bar">
-      <div class="search-box">
-        <input type="text" id="search" placeholder="搜索昵称、标题、主题、标签、亮点..." />
-      </div>
-      <select id="platformFilter">
-        <option value="">全部平台</option>
-        <option value="公众号">公众号</option>
-        <option value="抖音">抖音</option>
-        <option value="小红书">小红书</option>
-        <option value="今日头条">今日头条</option>
-      </select>
-      <select id="tagFilter">
-        <option value="">全部标签</option>
-      </select>
-      <button id="pasteAddBtn">粘贴链接录入</button>
-      <button class="secondary" id="addBtn">手动新增</button>
-      <button class="success" id="importJsonBtn">导入 JSON</button>
-      <button class="secondary" id="importCsvBtn">导入 CSV</button>
-      <button class="success" id="exportBtn">导出备份</button>
-      <button class="danger" id="clearBtn">清空当前</button>
-      <input type="file" id="fileInput" accept=".json,.csv" class="hidden" />
-    </div>
-
-    <div class="tabs">
-      <button class="tab active" data-tab="bloggers">博主库</button>
-      <button class="tab" data-tab="works">作品库</button>
-    </div>
-  </div>
-
-  <!-- 展示区 -->
-  <div class="card">
-    <div id="bloggerPanel">
-      <div class="list" id="bloggerList"></div>
-    </div>
-
-    <div id="workPanel" class="hidden">
-      <div class="list" id="workList"></div>
-    </div>
-  </div>
-
-</div>
-
-<!-- 模态框 -->
-<div class="modal" id="modal">
-  <div class="modal-box">
-    <h3 id="modalTitle">编辑</h3>
-    <div id="modalBody"></div>
-    <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
-      <button id="saveModal">保存</button>
-      <button class="secondary" id="cancelModal">取消</button>
-    </div>
-  </div>
+<div id="lightbox">
+  <img id="lightboxImg" src="" alt="截图">
 </div>
 
 <script>
-const STORE_BLOGGERS = "cw_bloggers_v3";
-const STORE_WORKS = "cw_works_v3";
+const KEYS = {
+  bloggers: "cw_bloggers_v6",
+  works: "cw_works_v6",
+  shots: "cw_shots_v6"
+};
 
-const FEISHU_BLOGGER_FORM = "https://你的飞书域名/博主表单";
-const FEISHU_WORK_FORM = "https://你的飞书域名/作品表单";
+const PLATFORMS = ["公众号", "抖音", "小红书", "今日头条", "其他"];
+const TAG_COLORS = ["tag-blue", "tag-green", "tag-orange", "tag-red"];
 
-let bloggers = JSON.parse(localStorage.getItem(STORE_BLOGGERS) || "[]");
-let works = JSON.parse(localStorage.getItem(STORE_WORKS) || "[]");
 let currentTab = "bloggers";
 let editingId = null;
 
-const sampleData = {
-  bloggers: [
-    {
-      id: "b1",
-      "博主昵称": "示例数学老师",
-      "平台": "公众号",
-      "主页链接": "https://example.com",
-      "粉丝数": "1.2万",
-      "内容方向": "初中数学",
-      "更新频率": "每周2篇",
-      "优点": "讲解清楚，例题典型",
-      "对标价值": "高",
-      "标签": "初中数学,湖南中考",
-      "备注": "重点研究课件和选题",
-      "收藏": true
-    }
-  ],
-  works: [
-    {
-      id: "w1",
-      "作品标题": "示例：中考数学复习方法",
-      "所属博主": "示例数学老师",
-      "平台": "公众号",
-      "原文链接": "https://example.com/article",
-      "发布时间": "2026-12-30",
-      "点赞数": 120,
-      "收藏数": 80,
-      "评论数": 15,
-      "播放量": "",
-      "内容主题": "湖南中考数学复习",
-      "AI推荐标签": "初中数学,中考,复习",
-      "简短摘要": "分模块整理考点，适合学生复习",
-      "内容亮点": "结构清晰，适合学生",
-      "可借鉴点": "分模块整理考点",
-      "拆解笔记": "开头先给结论，再配例题",
-      "标签": "湖南中考,复习",
-      "已读": false,
-      "收藏": true,
-      "人工确认": false
-    }
-  ]
-};
-
 function uid() {
-  return "id_" + Math.random().toString(36).slice(2, 10);
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
 
-function save() {
-  localStorage.setItem(STORE_BLOGGERS, JSON.stringify(bloggers));
-  localStorage.setItem(STORE_WORKS, JSON.stringify(works));
-}
-
-function detectPlatform(url) {
-  const u = String(url).toLowerCase();
-  if (u.includes("mp.weixin.qq.com") || u.includes("weixin")) return "公众号";
-  if (u.includes("douyin.com") || u.includes("iesdouyin")) return "抖音";
-  if (u.includes("xiaohongshu.com") || u.includes("xhslink")) return "小红书";
-  if (u.includes("toutiao.com") || u.includes("toutiaoimg")) return "今日头条";
-  return "";
-}
-
-function domainName(url) {
+function loadData(type) {
   try {
-    return new URL(url).hostname.replace("www.", "");
+    return JSON.parse(localStorage.getItem(KEYS[type])) || [];
   } catch {
-    return "待填写标题";
+    return [];
   }
 }
 
-function suggestTopic(text) {
-  const t = String(text);
-  if (t.includes("数学") || t.includes("中考")) return "初中数学 / 湖南中考";
-  if (t.includes("财经") || t.includes("股票") || t.includes("投资")) return "财经科普";
-  if (t.includes("教师") || t.includes("教学")) return "教师自媒体";
-  return "待人工确认";
+function saveData(type, data) {
+  localStorage.setItem(KEYS[type], JSON.stringify(data));
 }
 
-function suggestTags(text) {
-  const t = String(text);
-  const tags = [];
-  if (t.includes("数学")) tags.push("初中数学");
-  if (t.includes("中考")) tags.push("湖南中考");
-  if (t.includes("财经") || t.includes("股票")) tags.push("财经科普");
-  if (t.includes("教师")) tags.push("教师自媒体");
-  if (tags.length === 0) tags.push("待分类");
-  return tags.join(",");
+function getAll() {
+  return {
+    bloggers: loadData("bloggers"),
+    works: loadData("works"),
+    shots: loadData("shots")
+  };
 }
 
-function getTags(list) {
-  const set = new Set();
-  list.forEach(item => {
-    String(item["标签"] || item["AI推荐标签"] || "").split(/[,，]/).forEach(t => {
-      t = t.trim();
-      if (t) set.add(t);
-    });
-  });
-  return Array.from(set);
+function setAll(data) {
+  saveData("bloggers", data.bloggers || []);
+  saveData("works", data.works || []);
+  saveData("shots", data.shots || []);
 }
 
-function renderTagOptions() {
-  const tags = getTags([...bloggers, ...works]);
-  const sel = document.getElementById("tagFilter");
-  const current = sel.value;
-  sel.innerHTML = '<option value="">全部标签</option>';
-  tags.forEach(t => {
-    const opt = document.createElement("option");
-    opt.value = t;
-    opt.textContent = t;
-    sel.appendChild(opt);
-  });
-  sel.value = current;
+function splitTags(str) {
+  if (!str) return [];
+  return String(str).split(/[,，]/).map(t => t.trim()).filter(Boolean);
 }
 
-function matchItem(item) {
-  const q = document.getElementById("search").value.trim().toLowerCase();
-  const platform = document.getElementById("platformFilter").value;
-  const tag = document.getElementById("tagFilter").value;
-  const text = JSON.stringify(item).toLowerCase();
-  const itemTag = String(item["标签"] || item["AI推荐标签"] || "");
-  if (platform && item["平台"] !== platform) return false;
-  if (tag && !itemTag.includes(tag)) return false;
-  if (q && !text.includes(q)) return false;
-  return true;
+function renderTags(tags) {
+  const list = splitTags(tags);
+  if (!list.length) return '<span class="no-img">待补充标签</span>';
+  return '<div class="tags">' + list.map((t, i) =>
+    `<span class="tag ${TAG_COLORS[i % TAG_COLORS.length]}">${escapeHtml(t)}</span>`
+  ).join("") + '</div>';
 }
 
-function renderTags(tagStr) {
-  return String(tagStr || "")
-    .split(/[,，]/)
-    .map(t => t.trim())
-    .filter(Boolean)
-    .map(t => `<span class="tag">${t}</span>`)
-    .join("");
+function escapeHtml(str) {
+  return String(str ?? "").replace(/[&<>"']/g, s => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[s]));
 }
 
-function platformBadge(p) {
-  return p ? `<span class="platform-badge ${p}">${p}</span>` : "";
+function matchItem(item, keyword, platform) {
+  const text = Object.values(item).join(" ").toLowerCase();
+  const okKeyword = !keyword || text.includes(keyword.toLowerCase());
+  const okPlatform = !platform || item["平台"] === platform;
+  return okKeyword && okPlatform;
 }
 
 function render() {
-  renderTagOptions();
+  const keyword = document.getElementById("searchInput").value.trim();
+  const platform = document.getElementById("platformFilter").value;
+  const data = getAll();
+  const box = document.getElementById("content");
 
-  const filteredBloggers = bloggers.filter(matchItem);
-  const filteredWorks = works.filter(matchItem);
+  let list = data[currentTab].filter(item => matchItem(item, keyword, platform));
 
-  document.getElementById("bloggerCount").textContent = bloggers.length;
-  document.getElementById("workCount").textContent = works.length;
-  document.getElementById("favBloggerCount").textContent =
-    bloggers.filter(b => b["收藏"]).length;
-  document.getElementById("favWorkCount").textContent =
-    works.filter(w => w["收藏"]).length;
-  document.getElementById("readWorkCount").textContent =
-    works.filter(w => w["已读"]).length;
-
-  // 博主列表
-  const bloggerList = document.getElementById("bloggerList");
-  bloggerList.innerHTML = "";
-  if (filteredBloggers.length === 0) {
-    bloggerList.innerHTML = `<div class="empty">暂无博主数据</div>`;
-  } else {
-    filteredBloggers.forEach(item => {
-      const card = document.createElement("div");
-      card.className = "item-card";
-      card.innerHTML = `
-        <div class="item-header">
-          <div style="flex:1;min-width:0;">
-            <div class="item-title">
-              ${platformBadge(item["平台"])}${item["博主昵称"] || "未命名博主"}
-            </div>
-            <div class="item-meta">
-              粉丝：${item["粉丝数"] || "-"} · 更新频率：${item["更新频率"] || "-"} · 对标价值：${item["对标价值"] || "-"}
-            </div>
-          </div>
-          <input type="checkbox" ${item["收藏"] ? "checked" : ""} data-id="${item.id}" data-field="收藏" class="fav-blogger" />
-        </div>
-        <div>
-          <strong style="font-size:13px;">内容方向</strong>
-          <div>${renderTags(item["内容方向"]) || "-"}</div>
-        </div>
-        <div class="item-summary">
-          <strong>优点：</strong>${item["优点"] || "待补充"}
-        </div>
-        <div>
-          <strong style="font-size:13px;">标签</strong>
-          <div>${renderTags(item["标签"]) || "-"}</div>
-        </div>
-        <div class="item-actions">
-          ${item["主页链接"] ? `<a class="link-btn" href="${item["主页链接"]}" target="_blank">打开主页</a>` : ""}
-          <button class="small secondary edit-blogger" data-id="${item.id}">编辑</button>
-          <button class="small danger del-blogger" data-id="${item.id}">删除</button>
-        </div>
-      `;
-      bloggerList.appendChild(card);
-    });
+  if (!list.length) {
+    box.innerHTML = '<div class="empty">暂无数据</div>';
+    return;
   }
 
-  // 作品列表
-  const workList = document.getElementById("workList");
-  workList.innerHTML = "";
-  if (filteredWorks.length === 0) {
-    workList.innerHTML = `<div class="empty">暂无作品数据</div>`;
-  } else {
-    filteredWorks.forEach(item => {
-      const card = document.createElement("div");
-      card.className = "item-card";
-      card.innerHTML = `
-        <div class="item-header">
-          <div style="flex:1;min-width:0;">
-            <div class="item-title">
-              ${platformBadge(item["平台"])}${item["作品标题"] || "未命名作品"}
-            </div>
-            <div class="item-meta">
-              博主：${item["所属博主"] || "-"} · 发布时间：${item["发布时间"] || "-"}
-            </div>
-          </div>
-          <div style="display:flex;gap:6px;">
-            <input type="checkbox" ${item["已读"] ? "checked" : ""} data-id="${item.id}" data-field="已读" class="read-work" title="已读" />
-            <input type="checkbox" ${item["收藏"] ? "checked" : ""} data-id="${item.id}" data-field="收藏" class="fav-work" title="收藏" />
-          </div>
+  if (currentTab === "bloggers") {
+    box.innerHTML = list.map(item => `
+      <div class="card">
+        <h3>${escapeHtml(item["博主昵称"] || "未命名博主")}</h3>
+        <div class="meta">平台：${escapeHtml(item["平台"] || "-")}</div>
+        <div class="meta">内容方向：${escapeHtml(item["内容方向"] || "-")}</div>
+        <div class="meta">主页：${item["主页链接"] ? `<a href="${escapeHtml(item["主页链接"])}" target="_blank">打开</a>` : "-"}</div>
+        <div class="meta">收藏：${item["收藏"] ? "是" : "否"}</div>
+        ${renderTags(item["标签"])}
+        <div class="card-actions">
+          <button onclick="editItem('bloggers','${item.id}')">编辑</button>
+          <button class="danger" onclick="deleteItem('bloggers','${item.id}')">删除</button>
         </div>
-        <div>
-          <strong style="font-size:13px;">内容主题</strong>
-          <div>${item["内容主题"] || "-"}</div>
+      </div>
+    `).join("");
+  }
+
+  if (currentTab === "works") {
+    box.innerHTML = list.map(item => `
+      <div class="card">
+        <h3>${escapeHtml(item["作品标题"] || "未命名作品")}</h3>
+        <div class="meta">平台：${escapeHtml(item["平台"] || "-")}</div>
+        <div class="meta">所属博主：${escapeHtml(item["所属博主"] || "-")}</div>
+        <div class="meta">内容主题：${escapeHtml(item["内容主题"] || "-")}</div>
+        <div class="meta">原文：${item["原文链接"] ? `<a href="${escapeHtml(item["原文链接"])}" target="_blank">打开</a>` : "-"}</div>
+        <div class="meta">人工确认：${item["人工确认"] ? "是" : "否"}</div>
+        ${renderTags(item["标签"])}
+        <div class="card-actions">
+          <button onclick="editItem('works','${item.id}')">编辑</button>
+          <button class="danger" onclick="deleteItem('works','${item.id}')">删除</button>
         </div>
-        <div class="item-stats">
-          <div>点赞 <b>${item["点赞数"] ?? 0}</b></div>
-          <div>收藏 <b>${item["收藏数"] ?? 0}</b></div>
-          <div>评论 <b>${item["评论数"] ?? 0}</b></div>
-          <div>播放 <b>${item["播放量"] || "-"}</b></div>
+      </div>
+    `).join("");
+  }
+
+  if (currentTab === "shots") {
+    box.innerHTML = list.map(item => `
+      <div class="card">
+        <h3>${escapeHtml(item["说明"] || "截图")}</h3>
+        <div class="meta">所属作品：${escapeHtml(item["所属作品"] || "-")}</div>
+        ${item["截图"]
+          ? `<img class="thumb" src="${escapeHtml(item["截图"])}" onclick="showImage(this.src)">`
+          : '<span class="no-img">暂无截图</span>'}
+        <div class="card-actions">
+          <button onclick="editItem('shots','${item.id}')">编辑</button>
+          <button class="danger" onclick="deleteItem('shots','${item.id}')">删除</button>
         </div>
-        <div class="item-summary">
-          <strong>亮点：</strong>${item["内容亮点"] || "待补充"}
-        </div>
-        <div>
-          <strong style="font-size:13px;">可借鉴点</strong>
-          <div style="font-size:13px;color:#4b5563;margin-top:4px;">${item["可借鉴点"] || "-"}</div>
-        </div>
-        <div>
-          <strong style="font-size:13px;">标签</strong>
-          <div>${renderTags(item["标签"] || item["AI推荐标签"]) || "-"}</div>
-        </div>
-        <div class="item-actions">
-          ${item["原文链接"] ? `<a class="link-btn" href="${item["原文链接"]}" target="_blank">打开原文</a>` : ""}
-          <button class="small secondary edit-work" data-id="${item.id}">编辑</button>
-          <button class="small danger del-work" data-id="${item.id}">删除</button>
-        </div>
-      `;
-      workList.appendChild(card);
-    });
+      </div>
+    `).join("");
   }
 }
 
-function switchTab(tab) {
-  currentTab = tab;
-  document.querySelectorAll(".tab").forEach(b => {
-    b.classList.toggle("active", b.dataset.tab === tab);
-  });
-  document.getElementById("bloggerPanel").classList.toggle("hidden", tab !== "bloggers");
-  document.getElementById("workPanel").classList.toggle("hidden", tab !== "works");
+function formFields(type) {
+  if (type === "bloggers") {
+    return [
+      ["博主昵称", "text"],
+      ["平台", "select", PLATFORMS],
+      ["主页链接", "text"],
+      ["内容方向", "text"],
+      ["标签", "text", "多个标签用逗号分隔"],
+      ["收藏", "checkbox"]
+    ];
+  }
+  if (type === "works") {
+    return [
+      ["作品标题", "text"],
+      ["平台", "select", PLATFORMS],
+      ["原文链接", "text"],
+      ["所属博主", "text"],
+      ["内容主题", "text"],
+      ["标签", "text", "多个标签用逗号分隔"],
+      ["人工确认", "checkbox"]
+    ];
+  }
+  return [
+    ["所属作品", "text"],
+    ["截图", "text", "图片地址，如 images/xxx.jpg"],
+    ["说明", "text"]
+  ];
 }
 
-function openModal(type, id, preset = null) {
-  editingId = id;
-  const isBlogger = type === "blogger";
-  const data = isBlogger
-    ? (bloggers.find(b => b.id === id) || {})
-    : (works.find(w => w.id === id) || {});
+function openModal(type, item = null) {
+  editingId = item ? item.id : null;
+  document.getElementById("modalTitle").textContent = item ? "编辑" : "新增";
+  const fields = formFields(type);
+  const data = item || {};
 
-  if (preset) Object.assign(data, preset);
-
-  document.getElementById("modalTitle").textContent =
-    (id ? "编辑" : "新增") + (isBlogger ? "博主" : "作品");
-
-  const fields = isBlogger
-    ? ["博主昵称","平台","主页链接","粉丝数","内容方向","更新频率","优点","对标价值","标签","备注"]
-    : ["作品标题","所属博主","平台","原文链接","发布时间","点赞数","收藏数","评论数","播放量","内容主题","AI推荐标签","简短摘要","内容亮点","可借鉴点","拆解笔记","标签"];
-
-  let html = "";
-  fields.forEach(f => {
-    const val = data[f] ?? "";
-    if (["优点","备注","简短摘要","内容亮点","可借鉴点","拆解笔记"].includes(f)) {
-      html += `<div class="form-row">
-        <label>${f}</label>
-        <textarea data-field="${f}" rows="3">${val}</textarea>
-      </div>`;
-    } else {
-      html += `<div class="form-row">
-        <label>${f}</label>
-        <input type="text" data-field="${f}" value="${String(val).replace(/"/g, "&quot;")}">
+  document.getElementById("formBody").innerHTML = fields.map(([name, kind, extra]) => {
+    const value = data[name] ?? "";
+    if (kind === "select") {
+      return `<div class="form-row">
+        <label>${name}</label>
+        <select data-field="${name}">
+          <option value="">请选择</option>
+          ${extra.map(p => `<option ${value === p ? "selected" : ""}>${p}</option>`).join("")}
+        </select>
       </div>`;
     }
-  });
-
-  html += `<div class="form-row">
-    <label><input type="checkbox" data-field="收藏" ${data["收藏"] ? "checked" : ""}> 收藏</label>
-  </div>`;
-
-  if (!isBlogger) {
-    html += `<div class="form-row">
-      <label><input type="checkbox" data-field="已读" ${data["已读"] ? "checked" : ""}> 已读</label>
-    </div>`;
-    html += `<div class="form-row">
-      <label><input type="checkbox" data-field="人工确认" ${data["人工确认"] ? "checked" : ""}> 人工确认</label>
-    </div>`;
-  }
-
-  document.getElementById("modalBody").innerHTML = html;
-  document.getElementById("modal").classList.add("show");
-}
-
-function closeModal() {
-  document.getElementById("modal").classList.remove("show");
-  editingId = null;
-}
-
-function saveModal() {
-  const list = currentTab === "blogger" ? bloggers : works;
-  const obj = {};
-
-  document.querySelectorAll("#modalBody [data-field]").forEach(el => {
-    const f = el.dataset.field;
-    if (el.type === "checkbox") {
-      obj[f] = el.checked;
-    } else if (el.type === "number") {
-      obj[f] = Number(el.value) || 0;
-    } else {
-      obj[f] = el.value;
+    if (kind === "checkbox") {
+      return `<div class="form-row">
+        <label>
+          <input type="checkbox" data-field="${name}" ${value ? "checked" : ""}>
+          ${name}
+        </label>
+      </div>`;
     }
+    return `<div class="form-row">
+      <label>${name}</label>
+      <input type="text" data-field="${name}" value="${escapeHtml(value)}" placeholder="${escapeHtml(extra || "")}">
+    </div>`;
+  }).join("");
+
+  document.getElementById("editModal").style.display = "block";
+}
+
+function saveItem() {
+  const type = currentTab;
+  const list = loadData(type);
+  const obj = { id: editingId || uid() };
+
+  document.querySelectorAll("#formBody [data-field]").forEach(el => {
+    const name = el.dataset.field;
+    if (el.type === "checkbox") obj[name] = el.checked;
+    else obj[name] = el.value.trim();
   });
 
   if (editingId) {
     const idx = list.findIndex(x => x.id === editingId);
-    if (idx >= 0) list[idx] = { ...list[idx], ...obj };
+    if (idx !== -1) list[idx] = obj;
   } else {
-    obj.id = uid();
     list.push(obj);
   }
 
-  save();
-  closeModal();
+  saveData(type, list);
+  document.getElementById("editModal").style.display = "none";
   render();
 }
 
-function pasteLinkEntry() {
-  const url = prompt("请粘贴博主主页或作品链接：");
-  if (!url) return;
-  const platform = detectPlatform(url);
-  const title = domainName(url);
+function editItem(type, id) {
+  const item = loadData(type).find(x => x.id === id);
+  if (item) openModal(type, item);
+}
 
-  if (!platform) {
-    alert("未能识别平台，请手动选择公众号 / 抖音 / 小红书 / 今日头条");
-  }
+function deleteItem(type, id) {
+  if (!confirm("确定删除这条记录？")) return;
+  saveData(type, loadData(type).filter(x => x.id !== id));
+  render();
+}
 
-  const preset = {
-    平台: platform,
-    主页链接: url,
-    原文链接: url,
-    作品标题: title,
-    内容主题: suggestTopic(title),
-    AI推荐标签: suggestTags(title),
-    标签: suggestTags(title),
-    人工确认: false
-  };
+function showImage(src) {
+  document.getElementById("lightboxImg").src = src;
+  document.getElementById("lightbox").style.display = "flex";
+}
 
-  const choice = confirm("确定录入为【作品】？\n点“确定”=作品，点“取消”=博主");
-  if (choice) {
-    openModal("work", null, preset);
-  } else {
-    openModal("blogger", null, {
-      平台: platform,
-      主页链接: url,
-      博主昵称: title,
-      标签: suggestTags(title)
-    });
+async function loadRemoteJson() {
+  try {
+    const res = await fetch("data.json", { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const json = await res.json();
+    setAll(json);
+    render();
+    alert("已读取 data.json");
+  } catch (err) {
+    alert("读取失败：" + err.message);
   }
 }
 
 function exportJson() {
-  const data = {
-    bloggers,
-    works,
-    updated_at: new Date().toLocaleString()
-  };
+  const data = getAll();
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "内容对标备份.json";
+  a.download = "data.json";
   a.click();
   URL.revokeObjectURL(url);
 }
 
-function importJson(text) {
-  try {
-    const data = JSON.parse(text);
-    if (Array.isArray(data)) {
-      data.forEach(item => { if (!item.id) item.id = uid(); });
-      bloggers = data;
-    } else {
-      if (Array.isArray(data.bloggers)) {
-        data.bloggers.forEach(item => { if (!item.id) item.id = uid(); });
-        bloggers = data.bloggers;
-      }
-      if (Array.isArray(data.works)) {
-        data.works.forEach(item => { if (!item.id) item.id = uid(); });
-        works = data.works;
-      }
-    }
-    save();
-    render();
-    alert("导入成功");
-  } catch (e) {
-    alert("JSON 格式错误：" + e.message);
-  }
-}
-
-function importCsv(text) {
-  const lines = text.split(/\r?\n/).filter(l => l.trim());
-  if (lines.length < 2) return alert("CSV 没有数据");
-  const headers = splitCsvLine(lines[0]);
-  const result = [];
-  for (let i = 1; i < lines.length; i++) {
-    const values = splitCsvLine(lines[i]);
-    const obj = { id: uid() };
-    headers.forEach((h, idx) => {
-      obj[h.trim()] = values[idx] || "";
-    });
-    result.push(obj);
-  }
-
-  if (currentTab === "bloggers") {
-    bloggers = result;
-  } else {
-    works = result;
-  }
-  save();
-  render();
-  alert("CSV 导入成功");
-}
-
-function splitCsvLine(line) {
-  const result = [];
-  let cur = "";
-  let inQuote = false;
-  for (let i = 0; i < line.length; i++) {
-    const c = line[i];
-    if (c === '"') {
-      if (inQuote && line[i + 1] === '"') {
-        cur += '"';
-        i++;
-      } else {
-        inQuote = !inQuote;
-      }
-    } else if (c === "," && !inQuote) {
-      result.push(cur);
-      cur = "";
-    } else {
-      cur += c;
-    }
-  }
-  result.push(cur);
-  return result;
-}
-
-async function loadRemoteData() {
-  try {
-    const resp = await fetch("data.json", { cache: "no-store" });
-    if (!resp.ok) throw new Error("无 data.json");
-    const data = await resp.json();
-
-    if (Array.isArray(data.bloggers)) {
-      data.bloggers.forEach(item => { if (!item.id) item.id = uid(); });
-      bloggers = data.bloggers;
-    }
-    if (Array.isArray(data.works)) {
-      data.works.forEach(item => { if (!item.id) item.id = uid(); });
-      works = data.works;
-    }
-    if (data.updated_at) {
-      document.getElementById("lastSync").textContent = data.updated_at;
-    }
-    save();
-    render();
-  } catch (err) {
-    console.warn("未加载远程数据，使用本地数据", err);
-  }
-}
-
-document.querySelectorAll(".tab").forEach(btn => {
-  btn.onclick = () => switchTab(btn.dataset.tab);
-});
-
-document.getElementById("search").oninput = render;
-document.getElementById("platformFilter").onchange = render;
-document.getElementById("tagFilter").onchange = render;
-
-document.getElementById("pasteAddBtn").onclick = pasteLinkEntry;
-document.getElementById("addBtn").onclick = () => openModal(currentTab, null);
-document.getElementById("saveModal").onclick = saveModal;
-document.getElementById("cancelModal").onclick = closeModal;
-document.getElementById("exportBtn").onclick = exportJson;
-
-document.getElementById("importJsonBtn").onclick = () => {
-  document.getElementById("fileInput").accept = ".json";
-  document.getElementById("fileInput").click();
-};
-document.getElementById("importCsvBtn").onclick = () => {
-  document.getElementById("fileInput").accept = ".csv";
-  document.getElementById("fileInput").click();
-};
-
-document.getElementById("fileInput").onchange = (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
+function importJson(file) {
   const reader = new FileReader();
   reader.onload = () => {
-    const text = reader.result;
-    if (file.name.toLowerCase().endsWith(".csv")) importCsv(text);
-    else importJson(text);
+    try {
+      const json = JSON.parse(reader.result);
+      setAll(json);
+      render();
+      alert("导入成功");
+    } catch (err) {
+      alert("导入失败：" + err.message);
+    }
   };
-  reader.readAsText(file, "UTF-8");
-};
-
-document.getElementById("clearBtn").onclick = () => {
-  if (!confirm("确定清空当前表？建议先导出备份")) return;
-  if (currentTab === "bloggers") bloggers = [];
-  else works = [];
-  save();
-  render();
-};
-
-document.getElementById("openBloggerForm").onclick = () => {
-  window.open(FEISHU_BLOGGER_FORM, "_blank");
-};
-document.getElementById("openWorkForm").onclick = () => {
-  window.open(FEISHU_WORK_FORM, "_blank");
-};
-
-document.addEventListener("click", (e) => {
-  if (e.target.classList.contains("edit-blogger")) {
-    openModal("blogger", e.target.dataset.id);
-  }
-  if (e.target.classList.contains("del-blogger")) {
-    if (!confirm("确定删除该博主？")) return;
-    bloggers = bloggers.filter(x => x.id !== e.target.dataset.id);
-    save(); render();
-  }
-  if (e.target.classList.contains("edit-work")) {
-    openModal("work", e.target.dataset.id);
-  }
-  if (e.target.classList.contains("del-work")) {
-    if (!confirm("确定删除该作品？")) return;
-    works = works.filter(x => x.id !== e.target.dataset.id);
-    save(); render();
-  }
-});
-
-document.addEventListener("change", (e) => {
-  if (e.target.classList.contains("fav-blogger")) {
-    const item = bloggers.find(x => x.id === e.target.dataset.id);
-    if (item) { item["收藏"] = e.target.checked; save(); render(); }
-  }
-  if (e.target.classList.contains("fav-work")) {
-    const item = works.find(x => x.id === e.target.dataset.id);
-    if (item) { item["收藏"] = e.target.checked; save(); render(); }
-  }
-  if (e.target.classList.contains("read-work")) {
-    const item = works.find(x => x.id === e.target.dataset.id);
-    if (item) { item["已读"] = e.target.checked; save(); render(); }
-  }
-});
-
-if (bloggers.length === 0 && works.length === 0) {
-  bloggers = sampleData.bloggers;
-  works = sampleData.works;
-  save();
+  reader.readAsText(file);
 }
 
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    currentTab = tab.dataset.tab;
+    render();
+  };
+});
+
+document.getElementById("searchInput").oninput = render;
+document.getElementById("platformFilter").onchange = render;
+document.getElementById("addBtn").onclick = () => openModal(currentTab);
+document.getElementById("saveBtn").onclick = saveItem;
+document.getElementById("cancelBtn").onclick = () =>
+  document.getElementById("editModal").style.display = "none";
+document.getElementById("loadJsonBtn").onclick = loadRemoteJson;
+document.getElementById("exportBtn").onclick = exportJson;
+document.getElementById("importBtn").onclick = () =>
+  document.getElementById("fileInput").click();
+document.getElementById("fileInput").onchange = e => {
+  if (e.target.files[0]) importJson(e.target.files[0]);
+};
+document.getElementById("clearBtn").onclick = () => {
+  if (!confirm("确定清空当前浏览器中的全部本地数据？")) return;
+  Object.values(KEYS).forEach(k => localStorage.removeItem(k));
+  render();
+};
+document.getElementById("lightbox").onclick = () =>
+  document.getElementById("lightbox").style.display = "none";
+
 render();
-loadRemoteData();
 </script>
 </body>
 </html>
