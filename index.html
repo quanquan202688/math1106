@@ -1,562 +1,987 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>边角边（SAS）三角形全等交互式演示</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>内容对标工作台</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  :root {
-    --blue: #2563EB;
-    --blue-light: #DBEAFE;
-    --orange: #EA580C;
-    --orange-light: #FED7AA;
-    --green: #16A34A;
-    --red: #DC2626;
-    --bg: #F8FAFC;
-    --text: #1E293B;
-    --text-light: #64748B;
-    --border: #E2E8F0;
-  }
+  * { box-sizing: border-box; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.6;
-    min-height: 100vh;
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: #f3f5f8;
+    color: #1f2937;
   }
-  .container { max-width: 960px; margin: 0 auto; padding: 20px 16px 40px; }
 
-  /* 标题区 */
-  header { text-align: center; margin-bottom: 20px; }
-  header h1 {
-    font-size: 26px; font-weight: 700; letter-spacing: 1px;
-    color: var(--text); margin-bottom: 6px;
+  /* 顶部栏 */
+  .topbar {
+    background: linear-gradient(135deg, #13a155 0%, #0d7f42 100%);
+    color: #fff;
+    padding: 18px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,.06);
   }
-  header .subtitle { font-size: 14px; color: var(--text-light); }
+  .topbar h1 { font-size: 20px; margin: 0; }
+  .topbar p { font-size: 13px; opacity: .85; margin: 4px 0 0; }
+  .topbar-actions { display: flex; gap: 8px; }
 
-  /* 模式切换 */
-  .mode-tabs {
-    display: flex; gap: 0; margin-bottom: 16px; background: #fff;
-    border-radius: 10px; padding: 4px; box-shadow: 0 1px 3px rgba(0,0,0,.06);
-    border: 1px solid var(--border);
-  }
-  .mode-tab {
-    flex: 1; padding: 10px 8px; text-align: center; border-radius: 7px;
-    cursor: pointer; font-size: 14px; font-weight: 500; color: var(--text-light);
-    transition: all .2s; border: none; background: transparent;
-  }
-  .mode-tab.active {
-    background: var(--blue); color: #fff; box-shadow: 0 2px 6px rgba(37,99,235,.3);
-  }
-  .mode-tab:not(.active):hover { background: var(--bg); color: var(--text); }
+  /* 主容器 */
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 20px; }
 
-  /* 主画布区 */
-  .canvas-wrap {
-    background: #fff; border-radius: 12px; border: 1px solid var(--border);
-    box-shadow: 0 1px 3px rgba(0,0,0,.04); overflow: hidden; margin-bottom: 16px;
+  /* 卡片通用 */
+  .card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.04);
   }
-  canvas { display: block; width: 100%; height: auto; touch-action: none; cursor: default; }
 
-  /* 控制面板 */
-  .controls {
-    background: #fff; border-radius: 12px; border: 1px solid var(--border);
-    padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.04);
+  /* 数据概览 */
+  .overview {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
   }
-  .controls h3 { font-size: 15px; margin-bottom: 14px; color: var(--text); font-weight: 600; }
-  .slider-row { margin-bottom: 14px; }
-  .slider-row label {
-    display: flex; justify-content: space-between; font-size: 13px;
-    color: var(--text-light); margin-bottom: 6px;
+  .stat-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.04);
+    border-left: 4px solid #13a155;
   }
-  .slider-row label .val { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
-  .slider-row.blue label .val { color: var(--blue); }
-  .slider-row.orange label .val { color: var(--orange); }
-  .slider-row.angle label .val { color: #7C3AED; }
-  input[type="range"] {
-    width: 100%; height: 6px; border-radius: 3px; outline: none;
-    -webkit-appearance: none; background: var(--border);
-  }
-  input[type="range"]::-webkit-slider-thumb {
-    -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
-    background: #fff; border: 2px solid var(--blue); cursor: pointer;
-    box-shadow: 0 1px 4px rgba(0,0,0,.15);
-  }
-  input[type="range"].orange::-webkit-slider-thumb { border-color: var(--orange); }
-  input[type="range"].angle::-webkit-slider-thumb { border-color: #7C3AED; }
+  .stat-card .label { font-size: 13px; color: #6b7280; }
+  .stat-card .value { font-size: 24px; font-weight: 700; margin-top: 6px; color: #111827; }
+  .stat-card .sub { font-size: 12px; color: #9ca3af; margin-top: 4px; }
 
-  /* 按钮组 */
-  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
-  .btn {
-    padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600;
-    cursor: pointer; border: none; transition: all .15s;
+  /* 筛选区 */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 16px;
   }
-  .btn-primary { background: var(--blue); color: #fff; }
-  .btn-primary:hover { background: #1D4ED8; }
-  .btn-secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
-  .btn-secondary:hover { background: #EEF2F6; }
-  .btn-danger { background: var(--orange-light); color: var(--orange); }
-  .btn-danger:hover { background: #FDBA74; }
+  .search-box {
+    flex: 1;
+    min-width: 240px;
+    position: relative;
+  }
+  .search-box input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    font-size: 14px;
+    background: #f9fafb;
+  }
+  select {
+    padding: 10px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #fff;
+    font-size: 14px;
+  }
 
-  /* 数据对比面板 */
-  .data-panel {
-    background: #fff; border-radius: 12px; border: 1px solid var(--border);
-    padding: 16px 18px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.04);
+  /* 按钮 */
+  button {
+    padding: 10px 14px;
+    border: none;
+    border-radius: 10px;
+    background: #13a155;
+    color: #fff;
+    cursor: pointer;
+    font-size: 14px;
+    transition: .2s;
   }
-  .data-panel h3 { font-size: 15px; margin-bottom: 10px; font-weight: 600; }
-  .data-grid {
-    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;
-    font-size: 13px;
-  }
-  .data-cell { padding: 8px 10px; border-radius: 6px; background: var(--bg); }
-  .data-cell .k { color: var(--text-light); font-size: 12px; }
-  .data-cell .v { font-weight: 600; font-variant-numeric: tabular-nums; }
-  .data-cell.blue .v { color: var(--blue); }
-  .data-cell.orange .v { color: var(--orange); }
+  button:hover { background: #0f8a47; }
+  button.secondary { background: #6b7280; }
+  button.secondary:hover { background: #4b5563; }
+  button.success { background: #2563eb; }
+  button.success:hover { background: #1d4ed8; }
+  button.danger { background: #dc2626; }
+  button.danger:hover { background: #b91c1c; }
+  button.small { padding: 6px 10px; font-size: 12px; }
 
-  /* 结论提示 */
-  .verdict {
-    padding: 14px 16px; border-radius: 10px; font-size: 14px;
-    margin-bottom: 16px; line-height: 1.7;
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #e5e7eb;
   }
-  .verdict.ok { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
-  .verdict.no { background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
-  .verdict.info { background: #EFF6FF; color: #1E40AF; border: 1px solid #BFDBFE; }
+  .tab {
+    padding: 10px 16px;
+    border: none;
+    background: transparent;
+    color: #6b7280;
+    cursor: pointer;
+    font-size: 14px;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+  }
+  .tab.active {
+    color: #13a155;
+    border-bottom-color: #13a155;
+    font-weight: 600;
+  }
 
-  /* 教学说明 */
-  .explain {
-    background: #fff; border-radius: 12px; border: 1px solid var(--border);
-    padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.04);
+  /* 平台标签 */
+  .platform-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #fff;
+    margin-right: 6px;
   }
-  .explain h3 { font-size: 15px; margin-bottom: 10px; font-weight: 600; }
-  .explain p { font-size: 14px; color: var(--text); margin-bottom: 8px; }
-  .explain .formula {
-    display: inline-block; padding: 2px 8px; background: var(--bg);
-    border-radius: 4px; font-family: "Times New Roman", serif; font-style: italic;
+  .公众号 { background: #07c160; }
+  .抖音 { background: #111; }
+  .小红书 { background: #ff2442; }
+  .今日头条 { background: #d62828; }
+
+  .tag {
+    display: inline-block;
+    background: #e6f4ec;
+    color: #0f8a47;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    margin: 2px 4px 2px 0;
+  }
+
+  /* 卡片列表 */
+  .list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+  }
+  .item-card {
+    background: #fff;
+    border: 1px solid #eef2f5;
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.03);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: .2s;
+  }
+  .item-card:hover {
+    box-shadow: 0 8px 20px rgba(0,0,0,.08);
+    transform: translateY(-2px);
+  }
+  .item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .item-title {
     font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #111827;
   }
-  .explain ul { padding-left: 20px; margin-top: 6px; }
-  .explain li { font-size: 14px; margin-bottom: 4px; color: var(--text); }
+  .item-meta {
+    font-size: 12px;
+    color: #6b7280;
+    margin-top: 4px;
+  }
+  .item-summary {
+    font-size: 13px;
+    color: #4b5563;
+    line-height: 1.5;
+    background: #f9fafb;
+    padding: 10px;
+    border-radius: 10px;
+  }
+  .item-stats {
+    display: flex;
+    gap: 14px;
+    font-size: 13px;
+    color: #374151;
+  }
+  .item-stats b { color: #111827; }
+  .item-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .link-btn {
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #eef2ff;
+    color: #2563eb;
+    text-decoration: none;
+    font-size: 12px;
+  }
+  .link-btn:hover { background: #e0e7ff; }
 
-  @media (max-width: 600px) {
-    header h1 { font-size: 20px; }
-    .data-grid { grid-template-columns: 1fr; }
-    .btn { flex: 1; padding: 10px 12px; font-size: 13px; }
+  /* 模态框 */
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 99;
+  }
+  .modal.show { display: flex; }
+  .modal-box {
+    background: #fff;
+    padding: 20px;
+    border-radius: 14px;
+    width: min(94%, 720px);
+    max-height: 88vh;
+    overflow: auto;
+  }
+  .modal-box h3 { margin-top: 0; }
+  .form-row { margin-bottom: 12px; }
+  .form-row label { display: block; margin-bottom: 5px; font-size: 14px; }
+  .form-row input, .form-row textarea, .form-row select {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+  textarea { min-height: 70px; resize: vertical; }
+
+  .muted { color: #6b7280; font-size: 13px; }
+  .hidden { display: none; }
+  .tip {
+    background: #fffbeb;
+    border-left: 4px solid #f59e0b;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 14px;
+  }
+
+  /* 空状态 */
+  .empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 40px;
+    color: #9ca3af;
+    background: #fff;
+    border-radius: 14px;
+    border: 1px dashed #e5e7eb;
+  }
+
+  @media (max-width: 768px) {
+    .wrap { padding: 12px; }
+    .overview { grid-template-columns: repeat(2, 1fr); }
+    .list { grid-template-columns: 1fr; }
+    .topbar { flex-direction: column; align-items: flex-start; gap: 10px; }
   }
 </style>
 </head>
 <body>
-<div class="container">
-  <header>
-    <h1>边角边（S A S）三角形全等判定</h1>
-    <p class="subtitle">拖动滑块或顶点，观察两边及夹角如何决定三角形形状</p>
-  </header>
 
-  <div class="mode-tabs">
-    <button class="mode-tab active" data-mode="sas">SAS 验证模式</button>
-    <button class="mode-tab" data-mode="ssa">SSA 反例模式</button>
+<div class="topbar">
+  <div>
+    <h1>内容对标工作台</h1>
+    <p>公众号 / 抖音 / 小红书 / 今日头条｜博主库 + 作品库｜飞书记录 + GitHub Pages 展示</p>
   </div>
-
-  <div class="canvas-wrap">
-    <canvas id="cv" width="900" height="480"></canvas>
+  <div class="topbar-actions">
+    <button class="secondary" id="openBloggerForm">飞书：录入博主</button>
+    <button class="secondary" id="openWorkForm">飞书：录入作品</button>
   </div>
+</div>
 
-  <div class="controls">
-    <h3>参数调节</h3>
-    <div class="slider-row blue">
-      <label>边 AB（蓝色）<span class="val" id="abVal">160 px</span></label>
-      <input type="range" id="abSlider" min="80" max="220" value="160">
-    </div>
-    <div class="slider-row orange">
-      <label>边 AC（橙色）<span class="val" id="acVal">120 px</span></label>
-      <input type="range" id="acSlider" min="60" max="200" value="120">
-    </div>
-    <div class="slider-row angle">
-      <label>夹角 ∠A（紫色）<span class="val" id="angVal">60°</span></label>
-      <input type="range" id="angSlider" min="15" max="150" value="60">
-    </div>
-    <div class="btn-row">
-      <button class="btn btn-primary" id="mergeBtn">叠合演示</button>
-      <button class="btn btn-secondary" id="resetBtn">重置</button>
-      <button class="btn btn-secondary" id="rotateBtn">旋转视角</button>
-    </div>
-  </div>
+<div class="wrap">
 
-  <div class="data-panel">
-    <h3>数据对比</h3>
-    <div class="data-grid">
-      <div class="data-cell blue">
-        <div class="k">△ABC 边 AB</div>
-        <div class="v" id="dAB">160 px</div>
-      </div>
-      <div class="data-cell orange">
-        <div class="k">△A'B'C' 边 A'B'</div>
-        <div class="v" id="dA2B2">160 px</div>
-      </div>
-      <div class="data-cell" style="background:var(--orange-light)">
-        <div class="k">是否相等</div>
-        <div class="v" style="color:var(--green)" id="eq1">✓ 相等</div>
-      </div>
-      <div class="data-cell blue">
-        <div class="k">△ABC 边 AC</div>
-        <div class="v" id="dAC">120 px</div>
-      </div>
-      <div class="data-cell orange">
-        <div class="k">△A'B'C' 边 A'C'</div>
-        <div class="v" id="dA2C2">120 px</div>
-      </div>
-      <div class="data-cell" style="background:var(--orange-light)">
-        <div class="k">是否相等</div>
-        <div class="v" style="color:var(--green)" id="eq2">✓ 相等</div>
-      </div>
-      <div class="data-cell blue">
-        <div class="k">∠A（夹角）</div>
-        <div class="v" id="dAng">60°</div>
-      </div>
-      <div class="data-cell orange">
-        <div class="k">∠A'（夹角）</div>
-        <div class="v" id="dAng2">60°</div>
-      </div>
-      <div class="data-cell" style="background:var(--orange-light)">
-        <div class="k">是否相等</div>
-        <div class="v" style="color:var(--green)" id="eq3">✓ 相等</div>
-      </div>
+  <!-- 数据概览 -->
+  <div class="overview">
+    <div class="stat-card">
+      <div class="label">博主总数</div>
+      <div class="value" id="bloggerCount">0</div>
+      <div class="sub">重点关注对象</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">作品总数</div>
+      <div class="value" id="workCount">0</div>
+      <div class="sub">已收录文章/视频</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">收藏博主</div>
+      <div class="value" id="favBloggerCount">0</div>
+      <div class="sub">高价值跟踪</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">收藏作品</div>
+      <div class="value" id="favWorkCount">0</div>
+      <div class="sub">重点拆解</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">已读作品</div>
+      <div class="value" id="readWorkCount">0</div>
+      <div class="sub">已完成阅读</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">最后同步</div>
+      <div class="value" id="lastSync" style="font-size:16px;">本地</div>
+      <div class="sub">data.json 更新时间</div>
     </div>
   </div>
 
-  <div class="verdict ok" id="verdict">
-    <strong>结论：</strong>两边及其夹角对应相等 → △ABC ≅ △A'B'C'（边角边公理）
+  <!-- 操作区 -->
+  <div class="card">
+    <div class="tip">
+      使用方法：复制博主主页或作品链接 → 点击“粘贴链接录入” → 自动识别平台 → 生成主题和标签 → 人工确认 → 保存到飞书。
+    </div>
+
+    <div class="filter-bar">
+      <div class="search-box">
+        <input type="text" id="search" placeholder="搜索昵称、标题、主题、标签、亮点..." />
+      </div>
+      <select id="platformFilter">
+        <option value="">全部平台</option>
+        <option value="公众号">公众号</option>
+        <option value="抖音">抖音</option>
+        <option value="小红书">小红书</option>
+        <option value="今日头条">今日头条</option>
+      </select>
+      <select id="tagFilter">
+        <option value="">全部标签</option>
+      </select>
+      <button id="pasteAddBtn">粘贴链接录入</button>
+      <button class="secondary" id="addBtn">手动新增</button>
+      <button class="success" id="importJsonBtn">导入 JSON</button>
+      <button class="secondary" id="importCsvBtn">导入 CSV</button>
+      <button class="success" id="exportBtn">导出备份</button>
+      <button class="danger" id="clearBtn">清空当前</button>
+      <input type="file" id="fileInput" accept=".json,.csv" class="hidden" />
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="bloggers">博主库</button>
+      <button class="tab" data-tab="works">作品库</button>
+    </div>
   </div>
 
-  <div class="explain">
-    <h3>知识点说明</h3>
-    <p><span class="formula">SAS</span>（Side-Angle-Side）：如果两个三角形有<strong>两边及其夹角</strong>分别对应相等，那么这两个三角形全等。</p>
-    <ul>
-      <li>关键：角必须是两边的<strong>夹角</strong>（即两条边所夹的角）。</li>
-      <li>当 AB、AC、∠A 三个量确定后，三角形的形状和大小就<strong>唯一确定</strong>了。</li>
-      <li>点击「叠合演示」可以看到两个三角形能够完全重合。</li>
-    </ul>
-    <p style="margin-top:10px"><strong>反例警示：</strong>如果相等的角不是夹角（即 <span class="formula">SSA</span>），三角形不一定唯一——切换到「SSA 反例模式」观察。</p>
+  <!-- 展示区 -->
+  <div class="card">
+    <div id="bloggerPanel">
+      <div class="list" id="bloggerList"></div>
+    </div>
+
+    <div id="workPanel" class="hidden">
+      <div class="list" id="workList"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- 模态框 -->
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <h3 id="modalTitle">编辑</h3>
+    <div id="modalBody"></div>
+    <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+      <button id="saveModal">保存</button>
+      <button class="secondary" id="cancelModal">取消</button>
+    </div>
   </div>
 </div>
 
 <script>
-const cv = document.getElementById('cv');
-const ctx = cv.getContext('2d');
-const W = cv.width, H = cv.height;
+const STORE_BLOGGERS = "cw_bloggers_v3";
+const STORE_WORKS = "cw_works_v3";
 
-// 状态
-const state = {
-  ab: 160,       // 边AB长度（像素）
-  ac: 120,       // 边AC长度（像素）
-  angle: 60,     // 夹角（度）
-  mode: 'sas',   // sas | ssa
-  merging: false,
-  mergeProgress: 0,  // 0=分开, 1=完全重合
-  rotation: 0,       // 旋转视角
-  dragVertex: null,  // 正在拖动的顶点
-  offsetX: 0, offsetY: 0,
+const FEISHU_BLOGGER_FORM = "https://你的飞书域名/博主表单";
+const FEISHU_WORK_FORM = "https://你的飞书域名/作品表单";
+
+let bloggers = JSON.parse(localStorage.getItem(STORE_BLOGGERS) || "[]");
+let works = JSON.parse(localStorage.getItem(STORE_WORKS) || "[]");
+let currentTab = "bloggers";
+let editingId = null;
+
+const sampleData = {
+  bloggers: [
+    {
+      id: "b1",
+      "博主昵称": "示例数学老师",
+      "平台": "公众号",
+      "主页链接": "https://example.com",
+      "粉丝数": "1.2万",
+      "内容方向": "初中数学",
+      "更新频率": "每周2篇",
+      "优点": "讲解清楚，例题典型",
+      "对标价值": "高",
+      "标签": "初中数学,湖南中考",
+      "备注": "重点研究课件和选题",
+      "收藏": true
+    }
+  ],
+  works: [
+    {
+      id: "w1",
+      "作品标题": "示例：中考数学复习方法",
+      "所属博主": "示例数学老师",
+      "平台": "公众号",
+      "原文链接": "https://example.com/article",
+      "发布时间": "2026-12-30",
+      "点赞数": 120,
+      "收藏数": 80,
+      "评论数": 15,
+      "播放量": "",
+      "内容主题": "湖南中考数学复习",
+      "AI推荐标签": "初中数学,中考,复习",
+      "简短摘要": "分模块整理考点，适合学生复习",
+      "内容亮点": "结构清晰，适合学生",
+      "可借鉴点": "分模块整理考点",
+      "拆解笔记": "开头先给结论，再配例题",
+      "标签": "湖南中考,复习",
+      "已读": false,
+      "收藏": true,
+      "人工确认": false
+    }
+  ]
 };
 
-// 三角形顶点计算
-function computeTriangles() {
-  const rad = state.angle * Math.PI / 180;
-  const s = state.ab, t = state.ac;
-  const rot = state.rotation * Math.PI / 180;
-
-  // 左三角形基准点
-  const baseAX = 140, baseAY = 330;
-  // 右三角形基准点
-  const baseA2X = 560, baseA2Y = 330;
-
-  // 叠合动画：右三角形向左侧移动
-  const mp = state.mergeProgress;
-  const rx = baseA2X + (baseAX - baseA2X) * mp;
-  const ry = baseA2Y + (baseAY - baseA2Y) * mp;
-
-  // 旋转应用
-  function rotPt(px, py, cx, cy, r) {
-    const dx = px - cx, dy = py - cy;
-    return [cx + dx*Math.cos(r) - dy*Math.sin(r), cy + dx*Math.sin(r) + dy*Math.cos(r)];
-  }
-
-  // 左三角形
-  const A = [baseAX, baseAY];
-  const B = [baseAX + s, baseAY];
-  const C = [baseAX + t * Math.cos(rad), baseAY - t * Math.sin(rad)];
-  let tri1 = [A, B, C];
-  if (state.rotation !== 0) {
-    tri1 = tri1.map(p => rotPt(p[0], p[1], baseAX + s/2, baseAY - t/3, rot));
-  }
-
-  // 右三角形
-  const A2 = [rx, ry];
-  const B2 = [rx + s, ry];
-  let C2;
-  if (state.mode === 'sas') {
-    C2 = [rx + t * Math.cos(rad), ry - t * Math.sin(rad)];
-  } else {
-    // SSA 模式：固定AB和角B，AC边长度固定，但C点有两个解
-    // 角在B点：AB方向是水平的，角B = 固定角度
-    const beta = rad; // 用同一个角度作为B角
-    // 从B点出发，与BA方向夹角beta，长度t的射线
-    // BA方向是向左（180度），射线与BA夹角beta向上
-    const dir = Math.PI - beta; // 从B点出发的方向
-    C2 = [B2[0] + t * Math.cos(dir), B2[1] - t * Math.sin(dir)];
-  }
-  let tri2 = [A2, B2, C2];
-  if (state.rotation !== 0) {
-    const cx2 = rx + s/2, cy2 = ry - t/3;
-    tri2 = tri2.map(p => rotPt(p[0], p[1], cx2, cy2, rot));
-  }
-
-  // SSA模式额外画一个"第二个解"三角形（镜像）
-  let tri2b = null;
-  if (state.mode === 'ssa') {
-    const dir2 = Math.PI + beta; // 向下
-    const C2b = [B2[0] + t * Math.cos(dir2), B2[1] - t * Math.sin(dir2)];
-    tri2b = [A2, B2, C2b];
-    if (state.rotation !== 0) {
-      const cx2 = rx + s/2, cy2 = ry;
-      tri2b = tri2b.map(p => rotPt(p[0], p[1], cx2, cy2, rot));
-    }
-  }
-
-  return { tri1, tri2, tri2b };
+function uid() {
+  return "id_" + Math.random().toString(36).slice(2, 10);
 }
 
-function drawGrid() {
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = '#F1F5F9';
-  ctx.lineWidth = 1;
-  for (let x = 0; x < W; x += 40) {
-    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
-  }
-  for (let y = 0; y < H; y += 40) {
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+function save() {
+  localStorage.setItem(STORE_BLOGGERS, JSON.stringify(bloggers));
+  localStorage.setItem(STORE_WORKS, JSON.stringify(works));
+}
+
+function detectPlatform(url) {
+  const u = String(url).toLowerCase();
+  if (u.includes("mp.weixin.qq.com") || u.includes("weixin")) return "公众号";
+  if (u.includes("douyin.com") || u.includes("iesdouyin")) return "抖音";
+  if (u.includes("xiaohongshu.com") || u.includes("xhslink")) return "小红书";
+  if (u.includes("toutiao.com") || u.includes("toutiaoimg")) return "今日头条";
+  return "";
+}
+
+function domainName(url) {
+  try {
+    return new URL(url).hostname.replace("www.", "");
+  } catch {
+    return "待填写标题";
   }
 }
 
-function drawTri(tri, fillColor, strokeColor, label, labelColor) {
-  ctx.beginPath();
-  ctx.moveTo(tri[0][0], tri[0][1]);
-  ctx.lineTo(tri[1][0], tri[1][1]);
-  ctx.lineTo(tri[2][0], tri[2][1]);
-  ctx.closePath();
-  ctx.fillStyle = fillColor;
-  ctx.globalAlpha = 0.25;
-  ctx.fill();
-  ctx.globalAlpha = 1;
-  ctx.strokeStyle = strokeColor;
-  ctx.lineWidth = 2.5;
-  ctx.stroke();
-
-  // 顶点标签
-  ctx.font = 'bold 16px sans-serif';
-  ctx.fillStyle = labelColor;
-  const labels = ['A', 'B', 'C'];
-  for (let i = 0; i < 3; i++) {
-    const [px, py] = tri[i];
-    ctx.beginPath();
-    ctx.arc(px, py, 5, 0, Math.PI * 2);
-    ctx.fillStyle = strokeColor;
-    ctx.fill();
-    ctx.fillStyle = labelColor;
-    ctx.fillText(label[i] + (label || ''), px + 8, py - 8);
-  }
+function suggestTopic(text) {
+  const t = String(text);
+  if (t.includes("数学") || t.includes("中考")) return "初中数学 / 湖南中考";
+  if (t.includes("财经") || t.includes("股票") || t.includes("投资")) return "财经科普";
+  if (t.includes("教师") || t.includes("教学")) return "教师自媒体";
+  return "待人工确认";
 }
 
-function drawAngleArc(tri, color) {
-  // 在A点画夹角弧
-  const A = tri[0], B = tri[1], C = tri[2];
-  const r = 28;
-  const angAB = Math.atan2(B[1] - A[1], B[0] - A[0]);
-  const angAC = Math.atan2(C[1] - A[1], C[0] - A[0]);
-  ctx.beginPath();
-  ctx.arc(A[0], A[1], r, Math.min(angAB, angAC), Math.max(angAB, angAC));
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  // 角度标签
-  const midAng = (angAB + angAC) / 2;
-  ctx.fillStyle = color;
-  ctx.font = 'bold 13px sans-serif';
-  ctx.fillText(state.angle + '°', A[0] + r * Math.cos(midAng) + 4, A[1] + r * Math.sin(midAng) - 4);
+function suggestTags(text) {
+  const t = String(text);
+  const tags = [];
+  if (t.includes("数学")) tags.push("初中数学");
+  if (t.includes("中考")) tags.push("湖南中考");
+  if (t.includes("财经") || t.includes("股票")) tags.push("财经科普");
+  if (t.includes("教师")) tags.push("教师自媒体");
+  if (tags.length === 0) tags.push("待分类");
+  return tags.join(",");
 }
 
-function drawAngleArcB(tri, color) {
-  // SSA模式：在B点画角
-  const A = tri[0], B = tri[1], C = tri[2];
-  const r = 28;
-  const angBA = Math.atan2(A[1] - B[1], A[0] - B[0]);
-  const angBC = Math.atan2(C[1] - B[1], C[0] - B[0]);
-  ctx.beginPath();
-  ctx.arc(B[0], B[1], r, Math.min(angBA, angBC), Math.max(angBA, angBC));
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 2;
-  ctx.stroke();
+function getTags(list) {
+  const set = new Set();
+  list.forEach(item => {
+    String(item["标签"] || item["AI推荐标签"] || "").split(/[,，]/).forEach(t => {
+      t = t.trim();
+      if (t) set.add(t);
+    });
+  });
+  return Array.from(set);
+}
+
+function renderTagOptions() {
+  const tags = getTags([...bloggers, ...works]);
+  const sel = document.getElementById("tagFilter");
+  const current = sel.value;
+  sel.innerHTML = '<option value="">全部标签</option>';
+  tags.forEach(t => {
+    const opt = document.createElement("option");
+    opt.value = t;
+    opt.textContent = t;
+    sel.appendChild(opt);
+  });
+  sel.value = current;
+}
+
+function matchItem(item) {
+  const q = document.getElementById("search").value.trim().toLowerCase();
+  const platform = document.getElementById("platformFilter").value;
+  const tag = document.getElementById("tagFilter").value;
+  const text = JSON.stringify(item).toLowerCase();
+  const itemTag = String(item["标签"] || item["AI推荐标签"] || "");
+  if (platform && item["平台"] !== platform) return false;
+  if (tag && !itemTag.includes(tag)) return false;
+  if (q && !text.includes(q)) return false;
+  return true;
+}
+
+function renderTags(tagStr) {
+  return String(tagStr || "")
+    .split(/[,，]/)
+    .map(t => t.trim())
+    .filter(Boolean)
+    .map(t => `<span class="tag">${t}</span>`)
+    .join("");
+}
+
+function platformBadge(p) {
+  return p ? `<span class="platform-badge ${p}">${p}</span>` : "";
 }
 
 function render() {
-  drawGrid();
-  const { tri1, tri2, tri2b } = computeTriangles();
+  renderTagOptions();
 
-  // 标题
-  ctx.font = 'bold 15px sans-serif';
-  ctx.fillStyle = '#64748B';
-  ctx.fillText('△ABC（已知）', tri1[0][0] - 10, 50);
-  ctx.fillText(state.mode === 'sas' ? '△A\'B\'C\'（验证）' : '两个不同三角形', tri2[0][0] - 10, 50);
+  const filteredBloggers = bloggers.filter(matchItem);
+  const filteredWorks = works.filter(matchItem);
 
-  drawTri(tri1, '#2563EB', '#2563EB', '', '#1E40AF');
-  if (state.mode === 'sas') {
-    drawTri(tri2, '#EA580C', '#EA580C', "'", '#9A3412');
+  document.getElementById("bloggerCount").textContent = bloggers.length;
+  document.getElementById("workCount").textContent = works.length;
+  document.getElementById("favBloggerCount").textContent =
+    bloggers.filter(b => b["收藏"]).length;
+  document.getElementById("favWorkCount").textContent =
+    works.filter(w => w["收藏"]).length;
+  document.getElementById("readWorkCount").textContent =
+    works.filter(w => w["已读"]).length;
+
+  // 博主列表
+  const bloggerList = document.getElementById("bloggerList");
+  bloggerList.innerHTML = "";
+  if (filteredBloggers.length === 0) {
+    bloggerList.innerHTML = `<div class="empty">暂无博主数据</div>`;
   } else {
-    drawTri(tri2, '#EA580C', '#EA580C', "'", '#9A3412');
-    drawTri(tri2b, '#7C3AED', '#7C3AED', "''", '#5B21B6');
+    filteredBloggers.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "item-card";
+      card.innerHTML = `
+        <div class="item-header">
+          <div style="flex:1;min-width:0;">
+            <div class="item-title">
+              ${platformBadge(item["平台"])}${item["博主昵称"] || "未命名博主"}
+            </div>
+            <div class="item-meta">
+              粉丝：${item["粉丝数"] || "-"} · 更新频率：${item["更新频率"] || "-"} · 对标价值：${item["对标价值"] || "-"}
+            </div>
+          </div>
+          <input type="checkbox" ${item["收藏"] ? "checked" : ""} data-id="${item.id}" data-field="收藏" class="fav-blogger" />
+        </div>
+        <div>
+          <strong style="font-size:13px;">内容方向</strong>
+          <div>${renderTags(item["内容方向"]) || "-"}</div>
+        </div>
+        <div class="item-summary">
+          <strong>优点：</strong>${item["优点"] || "待补充"}
+        </div>
+        <div>
+          <strong style="font-size:13px;">标签</strong>
+          <div>${renderTags(item["标签"]) || "-"}</div>
+        </div>
+        <div class="item-actions">
+          ${item["主页链接"] ? `<a class="link-btn" href="${item["主页链接"]}" target="_blank">打开主页</a>` : ""}
+          <button class="small secondary edit-blogger" data-id="${item.id}">编辑</button>
+          <button class="small danger del-blogger" data-id="${item.id}">删除</button>
+        </div>
+      `;
+      bloggerList.appendChild(card);
+    });
   }
 
-  if (state.mode === 'sas') {
-    drawAngleArc(tri1, '#7C3AED');
-    drawAngleArc(tri2, '#7C3AED');
+  // 作品列表
+  const workList = document.getElementById("workList");
+  workList.innerHTML = "";
+  if (filteredWorks.length === 0) {
+    workList.innerHTML = `<div class="empty">暂无作品数据</div>`;
   } else {
-    drawAngleArcB(tri1, '#7C3AED');
-    drawAngleArcB(tri2, '#7C3AED');
-    drawAngleArcB(tri2b, '#7C3AED');
-  }
-
-  // 边长标注 AB
-  ctx.font = '13px sans-serif';
-  ctx.fillStyle = '#2563EB';
-  const midAB1 = [(tri1[0][0]+tri1[1][0])/2, (tri1[0][1]+tri1[1][1])/2];
-  ctx.fillText('AB=' + state.ab, midAB1[0] - 20, midAB1[1] + 20);
-
-  if (state.mode === 'sas') {
-    ctx.fillStyle = '#EA580C';
-    const midAB2 = [(tri2[0][0]+tri2[1][0])/2, (tri2[0][1]+tri2[1][1])/2];
-    ctx.fillText("A'B'=" + state.ab, midAB2[0] - 20, midAB2[1] + 20);
+    filteredWorks.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "item-card";
+      card.innerHTML = `
+        <div class="item-header">
+          <div style="flex:1;min-width:0;">
+            <div class="item-title">
+              ${platformBadge(item["平台"])}${item["作品标题"] || "未命名作品"}
+            </div>
+            <div class="item-meta">
+              博主：${item["所属博主"] || "-"} · 发布时间：${item["发布时间"] || "-"}
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <input type="checkbox" ${item["已读"] ? "checked" : ""} data-id="${item.id}" data-field="已读" class="read-work" title="已读" />
+            <input type="checkbox" ${item["收藏"] ? "checked" : ""} data-id="${item.id}" data-field="收藏" class="fav-work" title="收藏" />
+          </div>
+        </div>
+        <div>
+          <strong style="font-size:13px;">内容主题</strong>
+          <div>${item["内容主题"] || "-"}</div>
+        </div>
+        <div class="item-stats">
+          <div>点赞 <b>${item["点赞数"] ?? 0}</b></div>
+          <div>收藏 <b>${item["收藏数"] ?? 0}</b></div>
+          <div>评论 <b>${item["评论数"] ?? 0}</b></div>
+          <div>播放 <b>${item["播放量"] || "-"}</b></div>
+        </div>
+        <div class="item-summary">
+          <strong>亮点：</strong>${item["内容亮点"] || "待补充"}
+        </div>
+        <div>
+          <strong style="font-size:13px;">可借鉴点</strong>
+          <div style="font-size:13px;color:#4b5563;margin-top:4px;">${item["可借鉴点"] || "-"}</div>
+        </div>
+        <div>
+          <strong style="font-size:13px;">标签</strong>
+          <div>${renderTags(item["标签"] || item["AI推荐标签"]) || "-"}</div>
+        </div>
+        <div class="item-actions">
+          ${item["原文链接"] ? `<a class="link-btn" href="${item["原文链接"]}" target="_blank">打开原文</a>` : ""}
+          <button class="small secondary edit-work" data-id="${item.id}">编辑</button>
+          <button class="small danger del-work" data-id="${item.id}">删除</button>
+        </div>
+      `;
+      workList.appendChild(card);
+    });
   }
 }
 
-// 滑块绑定
-const abSlider = document.getElementById('abSlider');
-const acSlider = document.getElementById('acSlider');
-const angSlider = document.getElementById('angSlider');
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll(".tab").forEach(b => {
+    b.classList.toggle("active", b.dataset.tab === tab);
+  });
+  document.getElementById("bloggerPanel").classList.toggle("hidden", tab !== "bloggers");
+  document.getElementById("workPanel").classList.toggle("hidden", tab !== "works");
+}
 
-function updateUI() {
-  state.ab = +abSlider.value;
-  state.ac = +acSlider.value;
-  state.angle = +angSlider.value;
-  document.getElementById('abVal').textContent = state.ab + ' px';
-  document.getElementById('acVal').textContent = state.ac + ' px';
-  document.getElementById('angVal').textContent = state.angle + '°';
-  document.getElementById('dAB').textContent = state.ab + ' px';
-  document.getElementById('dA2B2').textContent = state.ab + ' px';
-  document.getElementById('dAC').textContent = state.ac + ' px';
-  document.getElementById('dA2C2').textContent = state.ac + ' px';
-  document.getElementById('dAng').textContent = state.angle + '°';
-  document.getElementById('dAng2').textContent = state.angle + '°';
+function openModal(type, id, preset = null) {
+  editingId = id;
+  const isBlogger = type === "blogger";
+  const data = isBlogger
+    ? (bloggers.find(b => b.id === id) || {})
+    : (works.find(w => w.id === id) || {});
+
+  if (preset) Object.assign(data, preset);
+
+  document.getElementById("modalTitle").textContent =
+    (id ? "编辑" : "新增") + (isBlogger ? "博主" : "作品");
+
+  const fields = isBlogger
+    ? ["博主昵称","平台","主页链接","粉丝数","内容方向","更新频率","优点","对标价值","标签","备注"]
+    : ["作品标题","所属博主","平台","原文链接","发布时间","点赞数","收藏数","评论数","播放量","内容主题","AI推荐标签","简短摘要","内容亮点","可借鉴点","拆解笔记","标签"];
+
+  let html = "";
+  fields.forEach(f => {
+    const val = data[f] ?? "";
+    if (["优点","备注","简短摘要","内容亮点","可借鉴点","拆解笔记"].includes(f)) {
+      html += `<div class="form-row">
+        <label>${f}</label>
+        <textarea data-field="${f}" rows="3">${val}</textarea>
+      </div>`;
+    } else {
+      html += `<div class="form-row">
+        <label>${f}</label>
+        <input type="text" data-field="${f}" value="${String(val).replace(/"/g, "&quot;")}">
+      </div>`;
+    }
+  });
+
+  html += `<div class="form-row">
+    <label><input type="checkbox" data-field="收藏" ${data["收藏"] ? "checked" : ""}> 收藏</label>
+  </div>`;
+
+  if (!isBlogger) {
+    html += `<div class="form-row">
+      <label><input type="checkbox" data-field="已读" ${data["已读"] ? "checked" : ""}> 已读</label>
+    </div>`;
+    html += `<div class="form-row">
+      <label><input type="checkbox" data-field="人工确认" ${data["人工确认"] ? "checked" : ""}> 人工确认</label>
+    </div>`;
+  }
+
+  document.getElementById("modalBody").innerHTML = html;
+  document.getElementById("modal").classList.add("show");
+}
+
+function closeModal() {
+  document.getElementById("modal").classList.remove("show");
+  editingId = null;
+}
+
+function saveModal() {
+  const list = currentTab === "blogger" ? bloggers : works;
+  const obj = {};
+
+  document.querySelectorAll("#modalBody [data-field]").forEach(el => {
+    const f = el.dataset.field;
+    if (el.type === "checkbox") {
+      obj[f] = el.checked;
+    } else if (el.type === "number") {
+      obj[f] = Number(el.value) || 0;
+    } else {
+      obj[f] = el.value;
+    }
+  });
+
+  if (editingId) {
+    const idx = list.findIndex(x => x.id === editingId);
+    if (idx >= 0) list[idx] = { ...list[idx], ...obj };
+  } else {
+    obj.id = uid();
+    list.push(obj);
+  }
+
+  save();
+  closeModal();
   render();
 }
 
-abSlider.addEventListener('input', updateUI);
-acSlider.addEventListener('input', updateUI);
-angSlider.addEventListener('input', updateUI);
+function pasteLinkEntry() {
+  const url = prompt("请粘贴博主主页或作品链接：");
+  if (!url) return;
+  const platform = detectPlatform(url);
+  const title = domainName(url);
 
-// 叠合动画
-let mergeAnim = null;
-document.getElementById('mergeBtn').addEventListener('click', () => {
-  if (mergeAnim) cancelAnimationFrame(mergeAnim);
-  const start = performance.now();
-  const from = state.mergeProgress;
-  const to = state.mergeProgress > 0.5 ? 0 : 1;
-  function step(now) {
-    const t = Math.min((now - start) / 1200, 1);
-    const e = t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t+2, 2)/2; // easeInOut
-    state.mergeProgress = from + (to - from) * e;
+  if (!platform) {
+    alert("未能识别平台，请手动选择公众号 / 抖音 / 小红书 / 今日头条");
+  }
+
+  const preset = {
+    平台: platform,
+    主页链接: url,
+    原文链接: url,
+    作品标题: title,
+    内容主题: suggestTopic(title),
+    AI推荐标签: suggestTags(title),
+    标签: suggestTags(title),
+    人工确认: false
+  };
+
+  const choice = confirm("确定录入为【作品】？\n点“确定”=作品，点“取消”=博主");
+  if (choice) {
+    openModal("work", null, preset);
+  } else {
+    openModal("blogger", null, {
+      平台: platform,
+      主页链接: url,
+      博主昵称: title,
+      标签: suggestTags(title)
+    });
+  }
+}
+
+function exportJson() {
+  const data = {
+    bloggers,
+    works,
+    updated_at: new Date().toLocaleString()
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "内容对标备份.json";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importJson(text) {
+  try {
+    const data = JSON.parse(text);
+    if (Array.isArray(data)) {
+      data.forEach(item => { if (!item.id) item.id = uid(); });
+      bloggers = data;
+    } else {
+      if (Array.isArray(data.bloggers)) {
+        data.bloggers.forEach(item => { if (!item.id) item.id = uid(); });
+        bloggers = data.bloggers;
+      }
+      if (Array.isArray(data.works)) {
+        data.works.forEach(item => { if (!item.id) item.id = uid(); });
+        works = data.works;
+      }
+    }
+    save();
     render();
-    if (t < 1) mergeAnim = requestAnimationFrame(step);
-    else {
-      state.mergeProgress = to;
-      render();
-      updateVerdict();
+    alert("导入成功");
+  } catch (e) {
+    alert("JSON 格式错误：" + e.message);
+  }
+}
+
+function importCsv(text) {
+  const lines = text.split(/\r?\n/).filter(l => l.trim());
+  if (lines.length < 2) return alert("CSV 没有数据");
+  const headers = splitCsvLine(lines[0]);
+  const result = [];
+  for (let i = 1; i < lines.length; i++) {
+    const values = splitCsvLine(lines[i]);
+    const obj = { id: uid() };
+    headers.forEach((h, idx) => {
+      obj[h.trim()] = values[idx] || "";
+    });
+    result.push(obj);
+  }
+
+  if (currentTab === "bloggers") {
+    bloggers = result;
+  } else {
+    works = result;
+  }
+  save();
+  render();
+  alert("CSV 导入成功");
+}
+
+function splitCsvLine(line) {
+  const result = [];
+  let cur = "";
+  let inQuote = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (c === '"') {
+      if (inQuote && line[i + 1] === '"') {
+        cur += '"';
+        i++;
+      } else {
+        inQuote = !inQuote;
+      }
+    } else if (c === "," && !inQuote) {
+      result.push(cur);
+      cur = "";
+    } else {
+      cur += c;
     }
   }
-  mergeAnim = requestAnimationFrame(step);
-});
+  result.push(cur);
+  return result;
+}
 
-function updateVerdict() {
-  const v = document.getElementById('verdict');
-  if (state.mode === 'sas') {
-    v.className = 'verdict ok';
-    v.innerHTML = '<strong>结论：</strong>两边及其夹角对应相等 → △ABC ≅ △A\'B\'C\'（边角边公理 SAS）。三个条件确定后，三角形形状大小唯一，可完全重合。';
-  } else {
-    v.className = 'verdict no';
-    v.innerHTML = '<strong>反例：</strong>两边及其中一边的对角（SSA）不能保证三角形唯一！图中橙色和紫色是满足相同条件的<strong>两个不同</strong>三角形，因此 SSA 不能判定全等。';
+async function loadRemoteData() {
+  try {
+    const resp = await fetch("data.json", { cache: "no-store" });
+    if (!resp.ok) throw new Error("无 data.json");
+    const data = await resp.json();
+
+    if (Array.isArray(data.bloggers)) {
+      data.bloggers.forEach(item => { if (!item.id) item.id = uid(); });
+      bloggers = data.bloggers;
+    }
+    if (Array.isArray(data.works)) {
+      data.works.forEach(item => { if (!item.id) item.id = uid(); });
+      works = data.works;
+    }
+    if (data.updated_at) {
+      document.getElementById("lastSync").textContent = data.updated_at;
+    }
+    save();
+    render();
+  } catch (err) {
+    console.warn("未加载远程数据，使用本地数据", err);
   }
 }
 
-document.getElementById('resetBtn').addEventListener('click', () => {
-  abSlider.value = 160; acSlider.value = 120; angSlider.value = 60;
-  state.rotation = 0; state.mergeProgress = 0;
-  updateUI(); updateVerdict();
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.onclick = () => switchTab(btn.dataset.tab);
 });
 
-document.getElementById('rotateBtn').addEventListener('click', () => {
-  state.rotation = (state.rotation + 30) % 360;
+document.getElementById("search").oninput = render;
+document.getElementById("platformFilter").onchange = render;
+document.getElementById("tagFilter").onchange = render;
+
+document.getElementById("pasteAddBtn").onclick = pasteLinkEntry;
+document.getElementById("addBtn").onclick = () => openModal(currentTab, null);
+document.getElementById("saveModal").onclick = saveModal;
+document.getElementById("cancelModal").onclick = closeModal;
+document.getElementById("exportBtn").onclick = exportJson;
+
+document.getElementById("importJsonBtn").onclick = () => {
+  document.getElementById("fileInput").accept = ".json";
+  document.getElementById("fileInput").click();
+};
+document.getElementById("importCsvBtn").onclick = () => {
+  document.getElementById("fileInput").accept = ".csv";
+  document.getElementById("fileInput").click();
+};
+
+document.getElementById("fileInput").onchange = (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const text = reader.result;
+    if (file.name.toLowerCase().endsWith(".csv")) importCsv(text);
+    else importJson(text);
+  };
+  reader.readAsText(file, "UTF-8");
+};
+
+document.getElementById("clearBtn").onclick = () => {
+  if (!confirm("确定清空当前表？建议先导出备份")) return;
+  if (currentTab === "bloggers") bloggers = [];
+  else works = [];
+  save();
   render();
-});
+};
 
-// 模式切换
-document.querySelectorAll('.mode-tab').forEach(tab => {
-  tab.addEventListener('click', () => {
-    document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
-    tab.classList.add('active');
-    state.mode = tab.dataset.mode;
-    state.mergeProgress = 0;
-    // SSA模式下角度标签改
-    document.querySelector('.slider-row.angle label').innerHTML =
-      state.mode === 'sas' ? '夹角 ∠A（紫色）<span class="val" id="angVal">' + state.angle + '°</span>'
-                           : 'B 角（非夹角）<span class="val" id="angVal">' + state.angle + '°</span>';
-    updateUI(); updateVerdict();
-  });
-});
+document.getElementById("openBloggerForm").onclick = () => {
+  window.open(FEISHU_BLOGGER_FORM, "_blank");
+};
+document.getElementById("openWorkForm").onclick = () => {
+  window.open(FEISHU_WORK_FORM, "_blank");
+};
 
-// 画布拖动（微调角度）
-cv.addEventListener('pointerdown', (e) => {
-  const rect = cv.getBoundingClientRect();
-  const sx = cv.width / rect.width, sy = cv.height / rect.height;
-  const mx = (e.clientX - rect.left) * sx;
-  const my = (e.clientY - rect.top) * sy;
-  const { tri1 } = computeTriangles();
-  // 检查是否点到了C点
-  const C = tri1[2];
-  if (Math.hypot(mx - C[0], my - C[1]) < 20) {
-    state.dragVertex = 'C';
-    cv.setPointerCapture(e.pointerId);
+document.addEventListener("click", (e) => {
+  if (e.target.classList.contains("edit-blogger")) {
+    openModal("blogger", e.target.dataset.id);
+  }
+  if (e.target.classList.contains("del-blogger")) {
+    if (!confirm("确定删除该博主？")) return;
+    bloggers = bloggers.filter(x => x.id !== e.target.dataset.id);
+    save(); render();
+  }
+  if (e.target.classList.contains("edit-work")) {
+    openModal("work", e.target.dataset.id);
+  }
+  if (e.target.classList.contains("del-work")) {
+    if (!confirm("确定删除该作品？")) return;
+    works = works.filter(x => x.id !== e.target.dataset.id);
+    save(); render();
   }
 });
-cv.addEventListener('pointermove', (e) => {
-  if (state.dragVertex !== 'C') return;
-  const rect = cv.getBoundingClientRect();
-  const sx = cv.width / rect.width, sy = cv.height / rect.height;
-  const mx = (e.clientX - rect.left) * sx;
-  const my = (e.clientY - rect.top) * sy;
-  const { tri1 } = computeTriangles();
-  const A = tri1[0];
-  const dx = mx - A[0], dy = -(my - A[1]);
-  const ang = Math.atan2(dy, dx) * 180 / Math.PI;
-  const len = Math.hypot(dx, dy);
-  state.angle = Math.max(15, Math.min(150, ang));
-  state.ac = Math.max(60, Math.min(200, len));
-  angSlider.value = state.angle;
-  acSlider.value = state.ac;
-  updateUI();
-});
-cv.addEventListener('pointerup', () => { state.dragVertex = null; });
 
-updateUI();
-updateVerdict();
+document.addEventListener("change", (e) => {
+  if (e.target.classList.contains("fav-blogger")) {
+    const item = bloggers.find(x => x.id === e.target.dataset.id);
+    if (item) { item["收藏"] = e.target.checked; save(); render(); }
+  }
+  if (e.target.classList.contains("fav-work")) {
+    const item = works.find(x => x.id === e.target.dataset.id);
+    if (item) { item["收藏"] = e.target.checked; save(); render(); }
+  }
+  if (e.target.classList.contains("read-work")) {
+    const item = works.find(x => x.id === e.target.dataset.id);
+    if (item) { item["已读"] = e.target.checked; save(); render(); }
+  }
+});
+
+if (bloggers.length === 0 && works.length === 0) {
+  bloggers = sampleData.bloggers;
+  works = sampleData.works;
+  save();
+}
+
+render();
+loadRemoteData();
 </script>
 </body>
 </html>
